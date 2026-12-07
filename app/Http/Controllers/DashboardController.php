@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Course;
+use App\Models\ExamAttempt;
 
 class DashboardController extends Controller
 {
@@ -78,12 +79,23 @@ class DashboardController extends Controller
             ->orderByPivot('updated_at', 'desc')
             ->take(5)
             ->get();
+        
+        $recentExamResults = ExamAttempt::with('exam')
+            ->where('user_id', auth()->id())
+            ->where('status', 'submitted')
+            ->whereHas('exam', function ($query) {
+                $query->where('results_published', 1);
+            })
+            ->latest('submitted_at')
+            ->take(5)
+            ->get();
 
         return view('dashboard.students.index', compact(
             'activeCourse',
             'overallProgress',
             'unfinishedLessons',
-            'recentHomework'
+            'recentHomework',
+            'recentExamResults'
         ));
     }
 
@@ -155,4 +167,6 @@ class DashboardController extends Controller
             compact('homeworkSubmissions')
         );
     }
+
+    
 }

@@ -40,6 +40,8 @@ use App\Http\Controllers\AlumniPaymentController;
 use App\Http\Controllers\Admin\AlumniController as AdminAlumniController;
 use App\Http\Controllers\Admin\AlumniPaymentController as AdminAlumniPaymentController;
 
+use App\Http\Controllers\Admin\ExamController;
+use App\Http\Controllers\ExamController as StudentExamController;
 
 use App\Http\Controllers\Developer\LogController;
 /*
@@ -208,6 +210,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Lesson Progress / Completion Route
     Route::post('/lessons/{lesson}/complete', [FrontendCourseController::class, 'markComplete'])->name('lessons.complete');
+    Route::get('/exams', [StudentExamController::class, 'index'])
+        ->name('exams.index');
+
+    Route::post('/exams/{exam}/start', [StudentExamController::class, 'start'])
+        ->name('exams.start');
+
+    Route::get('/exams/{exam}/take', [StudentExamController::class, 'take'])
+        ->name('exams.take');
+
+    Route::post('/exams/{exam}/answer', [StudentExamController::class, 'saveAnswer'])
+        ->name('exams.answer');
+
+    Route::post('/exams/{exam}/submit', [StudentExamController::class, 'submit'])
+        ->name('exams.submit');
 });
 
 /*
@@ -253,6 +269,17 @@ Route::middleware('admin')->prefix('dashboard')->group(function () {
     Route::resource('sections', SectionController::class)->names('admin.sections');
     Route::get('/lessons/{lesson}/submissions', [LessonController::class, 'submissions'])->name('admin.lessons.submissions');
     Route::put('/lesson-user/{pivotId}/update', [LessonController::class, 'updateSubmission'])->name('admin.lesson-user.update');
+
+    Route::resource('exams', ExamController::class)->names('admin.exams');
+    Route::get('exams/{exam}/results', [ExamController::class, 'results'])
+    ->name('admin.exams.results');
+    Route::post('exams/{exam}/toggle-results', [ExamController::class, 'toggleResults'])
+    ->name('admin.exams.toggleResults');
+    Route::get('/exams/attempts/{attempt}', [ExamController::class, 'viewAttempt'])
+        ->name('admin.exams.viewAttempt');
+    
+    Route::get('exams/{exam}/results/export', [ExamController::class, 'exportResults'])
+    ->name('admin.exams.exportResults');
 });
 
 if (app()->environment('local')) {

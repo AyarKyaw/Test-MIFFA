@@ -1276,6 +1276,17 @@
 
                     </a>
 
+                    <a
+                        href="{{ route('exams.index') }}"
+                        class="nav-link-custom {{ request()->routeIs('exams.index') ? 'active' : '' }}"
+                    >
+                        <i class="fas fa-book-reader"></i>
+
+                        <span>
+                            My Exams
+                        </span>
+                    </a>
+
 
                 </nav>
 

@@ -203,6 +203,7 @@
         }
     }
 </style>
+
 @endpush
 @section('content')
     

@@ -13,6 +13,7 @@
         "google/apiclient": "2.18",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
+        "maatwebsite/excel": "*",
         "symfony/google-mailer": "^7.2"
     },
     "require-dev": {
@@ -78,7 +79,7 @@
         }
     },
     "config": {
-        "optimize-autoloader": true,
+        "optimize-autoloader": false,
         "preferred-install": "dist",
         "sort-packages": true,
         "allow-plugins": {
@@ -90,12 +91,5 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true,
-    "repositories": [
-        {
-            "name": "packagist",
-            "type": "composer",
-            "url": "https://packagist.jp"
-        }
-    ]
+    "prefer-stable": true
 }

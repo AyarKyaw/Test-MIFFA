@@ -77,4 +77,9 @@ class User extends Authenticatable
                     ->withPivot('course_id', 'progress_percent', 'quiz_score', 'completed_at')
                     ->withTimestamps();
     }
+
+    public function examAttempts()
+    {
+        return $this->hasMany(ExamAttempt::class);
+    }
 }

@@ -149,81 +149,127 @@
                     </div>
                 </div>
             @endif
+            {{-- Recent Exam Results --}}
+            @if(!empty($recentExamResults) && $recentExamResults->count() > 0)
+                <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+                    <h6 class="fw-bold mb-3 d-flex align-items-center gap-2"
+                        style="color: #0b3281;">
+                        <i class="fas fa-clipboard-check"></i> Recent Exam Results
+                    </h6>
 
-            <!-- Recent Homework via lesson_user -->
-            <!-- Recent Homework via lesson_user -->
-@if(!empty($recentHomework) && count($recentHomework) > 0)
-    <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
-        <h6 class="fw-bold mb-3 d-flex align-items-center gap-2" style="color: #0b3281;">
-            <i class="fas fa-file-signature"></i> Recent Homework
-        </h6>
-        <div class="list-group list-group-flush">
-            @foreach($recentHomework as $lesson)
-                @php
-                    $score = $lesson->pivot->quiz_score ?? null;
-                    $status = $lesson->pivot->status ?? ($score !== null ? 'graded' : 'submitted');
-                    $file = $lesson->pivot->file_path ?? $lesson->pivot->homework_file ?? $lesson->pivot->homework_file_path ?? null;
-                    $updatedAt = $lesson->pivot->updated_at ?? $lesson->pivot->created_at ?? null;
-                    $courseId = $lesson->pivot->course_id ?? $activeCourse->id ?? null;
-                @endphp
-                <div class="list-group-item px-0 border-bottom py-2 bg-transparent">
-                    <div class="d-flex justify-content-between align-items-start mb-1">
-                        <!-- Clickable Title pointing to the Lesson -->
-                        @if($courseId)
-                            <a href="{{ route('courses.learn', [$courseId, 'lesson' => $lesson->id]) }}" 
-                               class="fw-semibold text-dark text-decoration-none text-truncate me-2 hover-primary" 
-                               style="max-width: 170px;" 
-                               title="{{ $lesson->title }}">
-                                {{ $lesson->title }}
-                            </a>
-                        @else
-                            <small class="fw-semibold text-dark text-truncate me-2" style="max-width: 170px;">
-                                {{ $lesson->title }}
-                            </small>
-                        @endif
+                    <div class="list-group list-group-flush">
+                        @foreach($recentExamResults as $attempt)
+                            @php
+                                $passed = $attempt->exam
+                                    && $attempt->exam->passing_mark !== null
+                                    && $attempt->score >= $attempt->exam->passing_mark;
+                            @endphp
 
-                        @if(!is_null($score))
-                            <span class="badge bg-success-subtle text-success border border-success-subtle">
-                                {{ $score }}/{{ $lesson->total_marks ?? 100 }}
-                            </span>
-                        @else
-                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
-                                {{ ucfirst($status) }}
-                            </span>
-                        @endif
-                    </div>
-                    
-                    <div class="d-flex justify-content-between align-items-center mt-1">
-                        <small class="text-muted" style="font-size: 0.75rem;">
-                            {{ $updatedAt ? \Carbon\Carbon::parse($updatedAt)->diffForHumans() : 'Recently' }}
-                        </small>
-                        
-                        <div class="d-flex gap-2 align-items-center">
-                            {{-- Submitted File Link --}}
-                            @if($file)
-                                <a href="{{ Storage::url($file) }}" 
-                                   target="_blank" 
-                                   class="text-decoration-none small text-muted" 
-                                   title="View submitted file">
-                                    <i class="fas fa-paperclip"></i>
-                                </a>
-                            @endif
+                            <div class="list-group-item px-0 py-3 bg-transparent">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div class="text-truncate">
+                                        <div class="fw-semibold text-dark text-truncate">
+                                            {{ $attempt->exam->title ?? 'Exam' }}
+                                        </div>
 
-                            {{-- Open Lesson Link --}}
-                            @if($courseId)
-                                <a href="{{ route('courses.learn', [$courseId, 'lesson' => $lesson->id]) }}" 
-                                   class="text-decoration-none small fw-semibold" 
-                                   style="color: #0b3281;">
-                                    Go to Lesson <i class="fas fa-arrow-right fs-xs ms-1"></i>
-                                </a>
-                            @endif
-                        </div>
+                                        <small class="text-muted">
+                                            {{ $attempt->submitted_at
+                                                ? $attempt->submitted_at->format('d M Y, h:i A')
+                                                : 'Submitted' }}
+                                        </small>
+                                    </div>
+
+                                    <span class="badge rounded-pill"
+                                        style="background-color: {{ $passed ? '#d1e7dd' : '#f8d7da' }};
+                                                color: {{ $passed ? '#146c43' : '#b02a37' }};">
+                                        {{ $passed ? 'PASSED' : 'FAILED' }}
+                                    </span>
+                                </div>
+
+                                <div class="mt-2">
+                                    <small class="text-muted">Score</small>
+                                    <span class="fw-bold ms-1" style="color: #0b3281;">
+                                        {{ $attempt->score }}
+                                    </span>
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
-            @endforeach
-        </div>
-    </div>
-@endif
+            @endif
+            <!-- Recent Homework via lesson_user -->
+            @if(!empty($recentHomework) && count($recentHomework) > 0)
+                <div class="card border-0 rounded-4 shadow-sm p-4 bg-white">
+                    <h6 class="fw-bold mb-3 d-flex align-items-center gap-2" style="color: #0b3281;">
+                        <i class="fas fa-file-signature"></i> Recent Homework
+                    </h6>
+                    <div class="list-group list-group-flush">
+                        @foreach($recentHomework as $lesson)
+                            @php
+                                $score = $lesson->pivot->quiz_score ?? null;
+                                $status = $lesson->pivot->status ?? ($score !== null ? 'graded' : 'submitted');
+                                $file = $lesson->pivot->file_path ?? $lesson->pivot->homework_file ?? $lesson->pivot->homework_file_path ?? null;
+                                $updatedAt = $lesson->pivot->updated_at ?? $lesson->pivot->created_at ?? null;
+                                $courseId = $lesson->pivot->course_id ?? $activeCourse->id ?? null;
+                            @endphp
+                            <div class="list-group-item px-0 border-bottom py-2 bg-transparent">
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <!-- Clickable Title pointing to the Lesson -->
+                                    @if($courseId)
+                                        <a href="{{ route('courses.learn', [$courseId, 'lesson' => $lesson->id]) }}" 
+                                        class="fw-semibold text-dark text-decoration-none text-truncate me-2 hover-primary" 
+                                        style="max-width: 170px;" 
+                                        title="{{ $lesson->title }}">
+                                            {{ $lesson->title }}
+                                        </a>
+                                    @else
+                                        <small class="fw-semibold text-dark text-truncate me-2" style="max-width: 170px;">
+                                            {{ $lesson->title }}
+                                        </small>
+                                    @endif
+
+                                    @if(!is_null($score))
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                            {{ $score }}/{{ $lesson->total_marks ?? 100 }}
+                                        </span>
+                                    @else
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                                            {{ ucfirst($status) }}
+                                        </span>
+                                    @endif
+                                </div>
+                                
+                                <div class="d-flex justify-content-between align-items-center mt-1">
+                                    <small class="text-muted" style="font-size: 0.75rem;">
+                                        {{ $updatedAt ? \Carbon\Carbon::parse($updatedAt)->diffForHumans() : 'Recently' }}
+                                    </small>
+                                    
+                                    <div class="d-flex gap-2 align-items-center">
+                                        {{-- Submitted File Link --}}
+                                        @if($file)
+                                            <a href="{{ Storage::url($file) }}" 
+                                            target="_blank" 
+                                            class="text-decoration-none small text-muted" 
+                                            title="View submitted file">
+                                                <i class="fas fa-paperclip"></i>
+                                            </a>
+                                        @endif
+
+                                        {{-- Open Lesson Link --}}
+                                        @if($courseId)
+                                            <a href="{{ route('courses.learn', [$courseId, 'lesson' => $lesson->id]) }}" 
+                                            class="text-decoration-none small fw-semibold" 
+                                            style="color: #0b3281;">
+                                                Go to Lesson <i class="fas fa-arrow-right fs-xs ms-1"></i>
+                                            </a>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
 
         </div>
     </div>

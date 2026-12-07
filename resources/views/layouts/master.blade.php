@@ -28,6 +28,7 @@
 <link href="{{ asset('assets/css/helper.css') }}" rel="stylesheet">
 <link href="{{ asset('assets/css/unit-test.css') }}" rel="stylesheet">
 <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('assets/css/frontend-animations.css') }}">
 
 @stack('styles')
 
@@ -718,6 +719,12 @@
                             </a>
                         </li>
 
+                        <li class="megamenu-fw megamenu-style-four">
+                            <a href="{{ url('/exams') }}">
+                                Exams
+                            </a>
+                        </li>
+
                         <li class="dropdown megamenu-fw megamenu-style-four"
                             style="right: 0 !important;">
 
@@ -1164,6 +1171,7 @@
 <script src="{{ asset('assets/js/ScrollTrigger.min.js') }}"></script>
 <script src="{{ asset('assets/js/SplitText.min.js') }}"></script>
 <script src="{{ asset('assets/js/main.js') }}"></script>
+<script src="{{ asset('assets/js/frontend-animation.js') }}"></script>
 
 @stack('scripts')
 
