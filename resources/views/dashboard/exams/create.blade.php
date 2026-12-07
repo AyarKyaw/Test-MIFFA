@@ -308,7 +308,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             required>
                         <option value="fill_blank">Fill in the Blank</option>
                         <option value="multiple_choice">Multiple Choice</option>
-                        <option value="text_answer">Text Answer</option>
+                        
                         <option value="true_false">True / False</option>
                     </select>
                 </div>

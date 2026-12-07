@@ -209,9 +209,9 @@
                                                     <option value="multiple_choice" {{ $question->type === 'multiple_choice' ? 'selected' : '' }}>
                                                         Multiple Choice
                                                     </option>
-                                                    <option value="text_answer" {{ $question->type === 'text_answer' ? 'selected' : '' }}>
+                                                    <!-- <option value="text_answer" {{ $question->type === 'text_answer' ? 'selected' : '' }}>
                                                         Text Answer
-                                                    </option>
+                                                    </option> -->
                                                     <option value="true_false" {{ $question->type === 'true_false' ? 'selected' : '' }}>
                                                         True / False
                                                     </option>
@@ -389,7 +389,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <select name="questions[${index}][type]" class="form-select question-type" required>
                         <option value="fill_blank">Fill in the Blank</option>
                         <option value="multiple_choice">Multiple Choice</option>
-                        <option value="text_answer">Text Answer</option>
+
                         <option value="true_false">True / False</option>
                     </select>
                 </div>
