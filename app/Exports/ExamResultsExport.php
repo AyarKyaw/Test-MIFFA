@@ -4,11 +4,9 @@ namespace App\Exports;
 
 use App\Models\Exam;
 use App\Models\ExamAttempt;
-use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwebsite\Excel\Concerns\WithHeadings;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
-class ExamResultsExport implements FromCollection, WithHeadings, ShouldAutoSize
+class ExamResultsExport implements WithMultipleSheets
 {
     protected $exam;
 
@@ -17,43 +15,31 @@ class ExamResultsExport implements FromCollection, WithHeadings, ShouldAutoSize
         $this->exam = $exam;
     }
 
-    public function collection()
+    public function sheets(): array
     {
-        return ExamAttempt::with('user')
+        $results = ExamAttempt::with('user.studentProfile')
             ->where('exam_id', $this->exam->id)
             ->where('status', 'submitted')
             ->orderBy('submitted_at')
             ->get()
-            ->map(function ($attempt, $index) {
+            ->map(function ($attempt) {
                 $passed = $this->exam->passing_mark !== null
                     && $attempt->score >= $this->exam->passing_mark;
 
                 return [
-                    $index + 1,
-                    $attempt->user->name ?? 'Unknown Student',
-                    $attempt->user->email ?? 'N/A',
-                    $this->exam->title,
-                    number_format((float) $attempt->score, 2),
-                    $this->exam->passing_mark ?? 'N/A',
-                    $passed ? 'PASSED' : 'FAILED',
-                    $attempt->submitted_at
-                        ? $attempt->submitted_at->format('d M Y, h:i A')
-                        : 'N/A',
+                    'name'      => $attempt->user->name ?? 'Unknown Student',
+                    'nrc'       => $attempt->user?->studentProfile?->nrc_number ?: 'N/A',
+                    'email'     => $attempt->user->email ?? 'N/A',
+                    'score'     => (float) $attempt->score,
+                    'passed'    => $passed,
+                    'submitted' => $attempt->submitted_at?->format('d M Y, h:i A') ?? 'N/A',
                 ];
             });
-    }
 
-    public function headings(): array
-    {
         return [
-            'No.',
-            'Student Name',
-            'Email',
-            'Exam',
-            'Score',
-            'Passing Mark',
-            'Result',
-            'Submitted At',
+            new ExamResultsSheet($this->exam, $results, 'All', '0B3281'),
+            new ExamResultsSheet($this->exam, $results->where('passed', true), 'Pass', '1E7E34'),
+            new ExamResultsSheet($this->exam, $results->where('passed', false), 'Fail', 'C82333'),
         ];
     }
 }
