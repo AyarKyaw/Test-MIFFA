@@ -99,6 +99,39 @@
 </style>
 <style>
     /* =========================================================
+       HOMEPAGE BANNER: TEXT ALWAYS ON TOP OF THE PICTURE
+    ========================================================= */
+
+    /* Text column sits above the picture, so long text is never covered */
+    .banner-style-nine-area .banner-style-nine-items .info {
+        position: relative;
+        z-index: 10;
+    }
+
+    /* Picture column stays behind the text */
+    .banner-style-nine-area .banner-style-nine-items .thumb {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Allow editable homepage banner text to wrap */
+    .banner-editable-text {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        word-wrap: break-word;
+        white-space: normal;
+    }
+
+    /* Keep the banner button text inside the button */
+    .banner-editable-button {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: center;
+    }
+</style>
+<style>
+    /* =========================================================
        MIFFA ADVERTISEMENT POPUP
     ========================================================= */
 
@@ -207,46 +240,59 @@
 @endpush
 @section('content')
     
-    <!-- Start Banner Area 
-    ============================================= -->
-    <div class="banner-style-nine-area bg-cover" style="background-image: url(assets/img/shape/banner-7.jpg);">
-        <div class="container">
-            <div class="banner-style-nine-items">
-                <div class="row align-items-center">
-                    <div class="col-lg-7 pr-60 pr-md-15 pr-xs-15">
-                        <div class="info">
-                            <h4><img src="assets/img/shape/91.png" alt="Image Not Found"> Discover 20,000+ World-Class Courses</h4>
-                            <h2>Learn <strong>Smarter</strong> Achieve knowledge</h2>
-                            <p>
-                                Expand your knowledge and open doors to exciting careers with our online education platform.
-                            </p>
-                            <a class="btn btn-md btn-gradient animation" href="/course/categories">Explore Course</a>
-                        </div>
-                    </div>
-                    <div class="col-lg-5">
-                        <div class="thumb">
-                            <img src="assets/img/illustration/1.png" alt="Image Not Found">
-                            <img src="assets/img/shape/92.png" alt="Image Not Found">
-                            <div class="card-style-seven">
-                                <h2>4.9</h2>
-                                <div class="content">
-                                    <div class="icon">
-                                        <i class="fas fa-star"></i>
-                                        <i class="fas fa-star"></i>
-                                        <i class="fas fa-star"></i>
-                                        <i class="fas fa-star"></i>
-                                        <i class="fas fa-star-half-alt"></i>
-                                    </div>
-                                    <h4>Teacher Rating</h4>
-                                </div>
-                            </div>
-                        </div>
+   
+
+<!-- Start Banner Area -->
+<div class="banner-style-nine-area bg-cover"
+     style="background-image: url({{ asset('assets/img/shape/banner-7.jpg') }});">
+
+    <div class="container">
+        <div class="banner-style-nine-items">
+            <div class="row align-items-center">
+
+                <div class="col-lg-7 pr-60 pr-md-15 pr-xs-15">
+                    <div class="info banner-editable-text">
+
+                        <h4 class="banner-editable-text">
+                            <img src="{{ asset('assets/img/shape/91.png') }}" alt="Image Not Found">
+                            {{ $settings['banner_small_heading'] ?? 'Discover 20,000+ World-Class Courses' }}
+                        </h4>
+
+                        <h2 class="banner-editable-text">
+                            {{ $settings['banner_heading'] ?? 'Learn Smarter Achieve knowledge' }}
+                        </h2>
+
+                        <p class="banner-editable-text">
+                            {{ $settings['banner_description'] ?? 'Expand your knowledge and open doors to exciting careers with our online education platform.' }}
+                        </p>
+
+                        <a class="btn btn-md btn-gradient animation banner-editable-button"
+                           href="{{ $settings['banner_button_url'] ?? '/course/categories' }}">
+                            {{ $settings['banner_button_text'] ?? 'Explore Course' }}
+                        </a>
+
                     </div>
                 </div>
+
+                <div class="col-lg-5">
+                    <div class="thumb">
+
+                        <img
+                            src="{{ !empty($settings['banner_image']) ? asset('storage/' . $settings['banner_image']) : asset('assets/img/illustration/1.png') }}"
+                            alt="MIFFA Homepage Banner">
+
+                        <img src="{{ asset('assets/img/shape/92.png') }}" alt="Image Not Found">
+
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>
-    <!-- End Banner -->
+</div>
+<!-- End Banner -->
+
+
 
     <!-- Start Category 
 ============================================= -->
@@ -954,117 +1000,269 @@
     <!-- End Newsletter -->
     
 {{-- =========================================================
-     ADVERTISEMENT POPUP
+     DATABASE-DRIVEN ADVERTISEMENT POPUP
 ========================================================= --}}
 
-<div id="miffaAdPopup"
-     style="
-        position: fixed !important;
-        inset: 0 !important;
-        width: 100vw !important;
-        height: 100vh !important;
-        z-index: 2147483647 !important;
+@if(isset($popAds) && $popAds->isNotEmpty())
+    <div id="miffaAdPopup"
+         style="
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 2147483647 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            background: rgba(8, 12, 25, 0.82) !important;
+            backdrop-filter: blur(6px);
+            padding: 20px !important;
+            box-sizing: border-box !important;
+         ">
 
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-
-        background: rgba(8, 12, 25, 0.82) !important;
-        backdrop-filter: blur(6px);
-
-        padding: 20px !important;
-        box-sizing: border-box !important;
-
-        opacity: 1 !important;
-        visibility: visible !important;
-    ">
-
-    <div style="
-        position: relative !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-
-        max-width: 90vw;
-        max-height: 94vh;
-
-        padding: 6px;
-
-        background: #ffffff;
-        border-radius: 16px;
-
-        box-shadow:
-            0 25px 80px rgba(0, 0, 0, 0.45),
-            0 0 0 1px rgba(255, 255, 255, 0.15);
-    ">
-
-        {{-- CLOSE BUTTON --}}
-        <button type="button"
-                onclick="document.getElementById('miffaAdPopup').remove();"
-                aria-label="Close advertisement"
-                style="
-                    position: absolute;
-                    top: -14px;
-                    right: -14px;
-
-                    z-index: 2147483647;
-
-                    width: 42px;
-                    height: 42px;
-
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-
-                    border: 3px solid #ffffff;
-                    border-radius: 50%;
-
-                    background: #111827;
-                    color: #ffffff;
-
-                    font-family: Arial, sans-serif;
-                    font-size: 25px;
-                    font-weight: 400;
-                    line-height: 1;
-
-                    cursor: pointer;
-
-                    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.35);
-
-                    transition:
-                        transform 0.2s ease,
-                        background 0.2s ease;
-                "
-                onmouseover="
-                    this.style.transform='scale(1.08)';
-                    this.style.background='#000000';
-                "
-                onmouseout="
-                    this.style.transform='scale(1)';
-                    this.style.background='#111827';
-                ">
-            ×
-        </button>
-
-        {{-- ADVERTISEMENT IMAGE --}}
-        <img src="{{ asset('assets/img/shape/popup.jpg') }}"
-             alt="Advertisement"
+        <div class="miffa-ad-content"
              style="
-                display: block !important;
-
-                width: auto !important;
-                height: auto !important;
-
-                max-width: calc(90vw - 12px) !important;
-                max-height: calc(94vh - 12px) !important;
-
-                object-fit: contain !important;
-
-                border-radius: 12px;
-
-                opacity: 1 !important;
-                visibility: visible !important;
+                position: relative !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                max-width: 90vw;
+                max-height: 94vh;
+                padding: 6px;
+                background: #ffffff;
+                border-radius: 16px;
+                box-shadow: 0 25px 80px rgba(0, 0, 0, 0.45),
+                            0 0 0 1px rgba(255, 255, 255, 0.15);
              ">
+
+            <button type="button"
+                    id="miffaAdClose"
+                    aria-label="Close advertisement"
+                    style="
+                        position: absolute;
+                        top: -14px;
+                        right: -14px;
+                        z-index: 20;
+                        width: 42px;
+                        height: 42px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        border: 3px solid #ffffff;
+                        border-radius: 50%;
+                        background: #111827;
+                        color: #ffffff;
+                        font-family: Arial, sans-serif;
+                        font-size: 25px;
+                        line-height: 1;
+                        cursor: pointer;
+                        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.35);
+                    ">
+                ×
+            </button>
+
+            @foreach($popAds as $index => $popAd)
+                <img
+                    src="{{ asset('storage/' . $popAd->image) }}"
+                    alt="Advertisement {{ $index + 1 }}"
+                    class="miffa-ad-image"
+                    style="
+                        position: {{ $index === 0 ? 'relative' : 'absolute' }};
+                        inset: {{ $index === 0 ? 'auto' : '6px' }};
+                        display: block;
+                        width: auto;
+                        height: auto;
+                        max-width: calc(90vw - 12px);
+                        max-height: calc(94vh - 12px);
+                        object-fit: contain;
+                        border-radius: 12px;
+                        opacity: {{ $index === 0 ? '1' : '0' }};
+                        transform: translateX({{ $index === 0 ? '0' : '18px' }});
+                        transition: opacity 800ms ease, transform 800ms ease;
+                        pointer-events: {{ $index === 0 ? 'auto' : 'none' }};
+                    "
+                    data-ad-index="{{ $index }}"
+                >
+            @endforeach
+
+            @if($popAds->count() > 1)
+                <button type="button"
+                        id="miffaAdPrev"
+                        aria-label="Previous advertisement"
+                        class="miffa-ad-arrow"
+                        style="left: 18px;">
+                    &#10094;
+                </button>
+
+                <button type="button"
+                        id="miffaAdNext"
+                        aria-label="Next advertisement"
+                        class="miffa-ad-arrow"
+                        style="right: 18px;">
+                    &#10095;
+                </button>
+
+                <div id="miffaAdCounter"
+                     style="
+                        position: absolute;
+                        bottom: 18px;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        z-index: 10;
+                        padding: 6px 12px;
+                        border-radius: 20px;
+                        background: rgba(0, 0, 0, 0.65);
+                        color: #ffffff;
+                        font: 13px Arial, sans-serif;
+                        letter-spacing: 1px;
+                     ">1 / {{ $popAds->count() }}</div>
+            @endif
+        </div>
     </div>
-</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const popup = document.getElementById('miffaAdPopup');
+            const closeButton = document.getElementById('miffaAdClose');
+            const images = popup ? Array.from(popup.querySelectorAll('.miffa-ad-image')) : [];
+            const previousButton = document.getElementById('miffaAdPrev');
+            const nextButton = document.getElementById('miffaAdNext');
+            const counter = document.getElementById('miffaAdCounter');
+
+            if (!popup || !closeButton || images.length === 0) return;
+
+            let currentAd = 0;
+            let autoSlide = null;
+
+            function showAd(nextIndex) {
+                images[currentAd].style.opacity = '0';
+                images[currentAd].style.transform =
+                    nextIndex > currentAd ? 'translateX(-18px)' : 'translateX(18px)';
+                images[currentAd].style.pointerEvents = 'none';
+
+                currentAd = (nextIndex + images.length) % images.length;
+
+                images[currentAd].style.position = 'relative';
+                images[currentAd].style.inset = 'auto';
+                images[currentAd].style.opacity = '1';
+                images[currentAd].style.transform = 'translateX(0)';
+                images[currentAd].style.pointerEvents = 'auto';
+
+                images.forEach(function (image, index) {
+                    if (index !== currentAd) {
+                        image.style.position = 'absolute';
+                        image.style.inset = '6px';
+                    }
+                });
+
+                if (counter) {
+                    counter.textContent = (currentAd + 1) + ' / ' + images.length;
+                }
+            }
+
+            function startAutoSlide() {
+                if (images.length < 2) return;
+                stopAutoSlide();
+                autoSlide = window.setInterval(function () {
+                    showAd(currentAd + 1);
+                }, 5000);
+            }
+
+            function stopAutoSlide() {
+                if (autoSlide !== null) {
+                    window.clearInterval(autoSlide);
+                    autoSlide = null;
+                }
+            }
+
+            closeButton.addEventListener('click', function () {
+                stopAutoSlide();
+                popup.remove();
+            });
+
+            if (previousButton) {
+                previousButton.addEventListener('click', function () {
+                    showAd(currentAd - 1);
+                    startAutoSlide();
+                });
+            }
+
+            if (nextButton) {
+                nextButton.addEventListener('click', function () {
+                    showAd(currentAd + 1);
+                    startAutoSlide();
+                });
+            }
+
+            popup.addEventListener('mouseenter', stopAutoSlide);
+            popup.addEventListener('mouseleave', startAutoSlide);
+
+            startAutoSlide();
+        });
+    </script>
+
+    <style>
+        #miffaAdPopup .miffa-ad-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            background: rgba(17, 24, 39, 0.78);
+            color: #ffffff;
+            font-size: 20px;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        #miffaAdPopup .miffa-ad-arrow:hover {
+            background: #000000;
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        @media (max-width: 767px) {
+            #miffaAdPopup {
+                padding: 8px !important;
+            }
+
+            #miffaAdPopup .miffa-ad-content {
+                max-width: 94vw !important;
+                max-height: 94vh !important;
+            }
+
+            #miffaAdPopup .miffa-ad-image {
+                max-width: calc(94vw - 12px) !important;
+                max-height: calc(94vh - 12px) !important;
+            }
+
+            #miffaAdPopup #miffaAdClose {
+                top: -10px !important;
+                right: -10px !important;
+                width: 36px !important;
+                height: 36px !important;
+                font-size: 21px !important;
+            }
+
+            #miffaAdPopup .miffa-ad-arrow {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+
+            #miffaAdPopup #miffaAdPrev {
+                left: 10px !important;
+            }
+
+            #miffaAdPopup #miffaAdNext {
+                right: 10px !important;
+            }
+        }
+    </style>
+@endif
 @endsection

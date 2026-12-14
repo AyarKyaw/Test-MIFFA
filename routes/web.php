@@ -43,6 +43,9 @@ use App\Http\Controllers\Admin\AlumniPaymentController as AdminAlumniPaymentCont
 use App\Http\Controllers\Admin\ExamController;
 use App\Http\Controllers\ExamController as StudentExamController;
 
+use App\Http\Controllers\Admin\PopadsController;
+use App\Http\Controllers\Admin\WebsiteSettingsController;
+
 use App\Http\Controllers\Developer\LogController;
 /*
 |--------------------------------------------------------------------------
@@ -233,11 +236,31 @@ Route::middleware(['auth', 'verified'])->group(function () {
 */
 Route::middleware('admin')->prefix('dashboard')->group(function () {
 
+Route::get('/popads', [PopadsController::class, 'index'])
+    ->name('admin.popads.index');
+
+Route::post('/popads', [PopadsController::class, 'store'])
+    ->name('admin.popads.store');
+
+Route::delete('/popads/{popad}', [PopadsController::class, 'destroy'])
+    ->name('admin.popads.destroy');
+
+Route::patch('/popads/{popad}/toggle', [PopadsController::class, 'toggleStatus'])
+    ->name('admin.popads.toggle');
+
+    // Website Settings
+Route::get('/website-settings', [WebsiteSettingsController::class, 'index'])
+    ->name('admin.website-settings.index');
+
+Route::put('/website-settings', [WebsiteSettingsController::class, 'update'])
+    ->name('admin.website-settings.update');
+
     // Admin Dashboard Home (/dashboard)
     Route::get('/', function () {
         return view('dashboard.index');
     })->name('dashboard');
 
+    
     // Admin Logout (/dashboard/logout)
     Route::post('/logout', [AuthController::class, 'adminLogout'])->name('admin.logout');
 

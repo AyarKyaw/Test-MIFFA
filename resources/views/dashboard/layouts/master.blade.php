@@ -116,6 +116,22 @@
                 <li><a href="{{ route('admin.exams.create') }}">Create</a></li>
               </ul>
             </li>
+
+
+<li class="nav-item">
+    <a href="{{ route('admin.popads.index') }}" class="nav-link">
+        <i class="bi bi-megaphone"></i>
+        <span>Pop Ads</span>
+    </a>
+</li>
+
+<li class="nav-item">
+    <a href="{{ route('admin.website-settings.index') }}" class="nav-link">
+        <i class="fa-solid fa-globe"></i>
+        <span>Website Settings</span>
+    </a>
+</li>
+
             </ul>
           </nav>
         </div>

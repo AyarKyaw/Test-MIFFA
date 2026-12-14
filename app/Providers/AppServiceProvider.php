@@ -5,6 +5,8 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\View;
+use App\Models\WebsiteSetting;
 use Symfony\Component\Mailer\Transport\AbstractTransport;
 use Symfony\Component\Mailer\SentMessage;
 use Google\Client as GoogleClient;
@@ -57,6 +59,13 @@ class AppServiceProvider extends ServiceProvider
                     return 'gmail_api';
                 }
             };
+        });
+
+        // Share website settings with all frontend Blade views.
+        View::composer('*', function ($view) {
+            $settings = WebsiteSetting::pluck('value', 'key');
+
+            $view->with('settings', $settings);
         });
     }
 }
