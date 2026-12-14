@@ -247,7 +247,7 @@
      style="background-image: url({{ asset('assets/img/shape/banner-7.jpg') }});">
 
     <div class="container">
-        <div class="banner-style-nine-items">
+        <div class="banner-style-nine-items" style="padding-top: 0;">
             <div class="row align-items-center">
 
                 <div class="col-lg-7 pr-60 pr-md-15 pr-xs-15">
