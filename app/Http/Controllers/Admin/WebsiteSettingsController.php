@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\WebsiteSetting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class WebsiteSettingsController extends Controller
 {
@@ -25,24 +26,73 @@ class WebsiteSettingsController extends Controller
             'banner_button_url' => 'nullable|string|max:2048',
             'phone' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:255',
-            'banner_image' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:10240',
+
+            'banner_images' => 'nullable|array',
+            'banner_images.*' => 'image|mimes:jpg,jpeg,png,webp,gif|max:10240',
+
+            'existing_banner_images' => 'nullable|array',
+            'existing_banner_images.*' => 'string',
         ]);
 
-        foreach ($validated as $key => $value) {
-            if ($key === 'banner_image') {
-                if ($request->hasFile('banner_image')) {
-                    $value = $request->file('banner_image')
-                        ->store('website', 'public');
-                } else {
-                    continue;
-                }
+        // Save normal website settings
+        foreach ([
+            'banner_small_heading',
+            'banner_heading',
+            'banner_description',
+            'banner_button_text',
+            'banner_button_url',
+            'phone',
+            'email',
+        ] as $key) {
+            if (array_key_exists($key, $validated)) {
+                WebsiteSetting::setValue($key, $validated[$key]);
             }
-
-            WebsiteSetting::setValue($key, $value);
         }
 
+        // Get previously saved images
+        $oldImages = json_decode(
+            WebsiteSetting::where('key', 'banner_images')->value('value') ?? '[]',
+            true
+        ) ?? [];
+
+        // Get images remaining in the frontend
+        $remainingImages = $request->input('existing_banner_images', []);
+
+        // Only allow paths that were already saved
+        $remainingImages = array_values(array_intersect($remainingImages, $oldImages));
+
+        // Delete images removed from the frontend
+        foreach ($oldImages as $oldImage) {
+            if (!in_array($oldImage, $remainingImages, true)) {
+                Storage::disk('public')->delete($oldImage);
+            }
+        }
+
+        // Upload new images ONCE
+        if ($request->hasFile('banner_images')) {
+            foreach ($request->file('banner_images') as $file) {
+                $remainingImages[] = $file->store('website', 'public');
+            }
+        }
+
+        // Save final image collection, including an empty array
+        WebsiteSetting::setValue(
+            'banner_images',
+            json_encode(array_values($remainingImages))
+        );
+
+        // Clear legacy single-image setting
+        $oldSingleImage = WebsiteSetting::where('key', 'banner_image')->value('value');
+
+        if ($oldSingleImage) {
+            Storage::disk('public')->delete($oldSingleImage);
+        }
+
+        WebsiteSetting::setValue('banner_image', '');
+
         return redirect()
-            ->route('admin.website-settings.index')
+            ->route('admin.home-banner.index')
             ->with('success', 'Website settings updated successfully!');
     }
+
 }

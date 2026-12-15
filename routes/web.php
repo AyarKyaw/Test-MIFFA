@@ -249,11 +249,11 @@ Route::patch('/popads/{popad}/toggle', [PopadsController::class, 'toggleStatus']
     ->name('admin.popads.toggle');
 
     // Website Settings
-Route::get('/website-settings', [WebsiteSettingsController::class, 'index'])
-    ->name('admin.website-settings.index');
+Route::get('/home-banner', [WebsiteSettingsController::class, 'index'])
+    ->name('admin.home-banner.index');
 
-Route::put('/website-settings', [WebsiteSettingsController::class, 'update'])
-    ->name('admin.website-settings.update');
+Route::put('/home-banner', [WebsiteSettingsController::class, 'update'])
+    ->name('admin.home-banner.update');
 
     // Admin Dashboard Home (/dashboard)
     Route::get('/', function () {

@@ -235,6 +235,68 @@
             font-size: 15px;
         }
     }
+/* Keep the banner row at a consistent height */
+.banner-style-nine-items .row {
+    align-items: center !important;
+}
+
+/* Fixed image column */
+.banner-image-column {
+    height: 480px;
+    position: relative;
+}
+
+/* Image container */
+.banner-thumb {
+    width: 100%;
+    height: 480px;
+    position: relative;
+}
+
+/* Fixed carousel dimensions */
+.banner-thumb #homeBannerCarousel {
+    width: 100%;
+    height: 100%;
+}
+
+.banner-thumb .carousel-inner,
+.banner-thumb .carousel-item {
+    width: 100%;
+    height: 100%;
+}
+
+/* Uploaded image */
+.banner-thumb .banner-slide-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* Decorative shape does not affect layout */
+.banner-thumb .banner-decoration {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    max-width: 100%;
+    height: auto;
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Keep text independent */
+.banner-style-nine-items .info {
+    position: relative;
+    z-index: 3;
+}
+
+@media (max-width: 991px) {
+    .banner-image-column,
+    .banner-thumb {
+        height: 380px;
+    }
+}
 </style>
 
 @endpush
@@ -247,7 +309,7 @@
      style="background-image: url({{ asset('assets/img/shape/banner-7.jpg') }});">
 
     <div class="container">
-        <div class="banner-style-nine-items" style="padding-top: 0;">
+        <div class="banner-style-nine-items" style="padding-top: 50px !important;">
             <div class="row align-items-center">
 
                 <div class="col-lg-7 pr-60 pr-md-15 pr-xs-15">
@@ -274,17 +336,54 @@
                     </div>
                 </div>
 
-                <div class="col-lg-5">
-                    <div class="thumb">
+                @php
+                    $bannerImages = $settings['banner_images'] ?? '[]';
 
-                        <img
-                            src="{{ !empty($settings['banner_image']) ? asset('storage/' . $settings['banner_image']) : asset('assets/img/illustration/1.png') }}"
-                            alt="MIFFA Homepage Banner">
+                    if (is_string($bannerImages)) {
+                        $bannerImages = json_decode($bannerImages, true) ?? [];
+                    }
+                @endphp
 
-                        <img src="{{ asset('assets/img/shape/92.png') }}" alt="Image Not Found">
+                <div class="col-lg-5 banner-image-column">
+    <div class="thumb banner-thumb">
 
-                    </div>
+        @if(count($bannerImages))
+            <div id="homeBannerCarousel" class="carousel slide">
+                <div class="carousel-inner">
+                    @foreach($bannerImages as $index => $image)
+                        <div class="carousel-item {{ $index === 0 ? 'active' : '' }}">
+                            <img
+                                src="{{ asset('storage/' . $image) }}"
+                                alt="Homepage Banner {{ $index + 1 }}"
+                                class="banner-slide-image">
+                        </div>
+                    @endforeach
                 </div>
+
+                @if(count($bannerImages) > 1)
+                    <button class="carousel-control-prev"
+                            type="button"
+                            data-bs-target="#homeBannerCarousel"
+                            data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+
+                    <button class="carousel-control-next"
+                            type="button"
+                            data-bs-target="#homeBannerCarousel"
+                            data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                @endif
+            </div>
+        @endif
+
+        <img class="banner-decoration"
+             src="{{ asset('assets/img/shape/92.png') }}"
+             alt="">
+
+    </div>
+</div>
 
             </div>
         </div>

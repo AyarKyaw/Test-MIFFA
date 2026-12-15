@@ -1,6 +1,6 @@
 @extends('dashboard.layouts.master')
 
-@section('title', 'Website Settings')
+@section('title', 'Home Banner')
 
 @section('content')
 <div class="container-fluid">
@@ -8,7 +8,7 @@
         <div class="col-md-12">
             <div class="card">
                 <div class="card-header">
-                    <h4>Website Settings</h4>
+                    <h4>Home Banner</h4>
                     <p class="mb-0 text-muted">
                         Manage your homepage banner and contact information.
                     </p>
@@ -33,7 +33,7 @@
                         </div>
                     @endif
 
-                    <form action="{{ route('admin.website-settings.update') }}"
+                    <form action="{{ route('admin.home-banner.update') }}"
                           method="POST"
                           enctype="multipart/form-data">
                         @csrf
@@ -82,38 +82,64 @@
                             </div>
                         </div>
 
-                        <div class="mb-4">
-                            <label class="form-label">Banner Main Image</label>
-                            <input type="file"
-                                   name="banner_image"
-                                   class="form-control"
-                                   accept="image/jpeg,image/png,image/webp,image/gif">
+                        
 
-                            <small class="text-muted d-block mt-2">
-                                Accepted formats: JPG, PNG, WebP or GIF.
-                                Maximum file size: 10MB.
-                            </small>
+<div class="mb-4">
+    <label class="form-label fw-bold">Banner Images</label>
 
-                            <div class="alert alert-info mt-2 mb-0">
-                                <strong>Recommended Image Dimensions:</strong>
-                                <br>
-                                Aspect Ratio: 4:3 (Landscape)
-                                <br>
-                                Recommended Resolution: 1200 × 900 pixels
-                                <br>
-                                Please upload a high-quality landscape image
-                                with the main subject near the center.
-                            </div>
+    <input type="file"
+           id="bannerImageInput"
+           name="banner_images[]"
+           class="form-control"
+           accept="image/jpeg,image/png,image/webp,image/gif"
+           multiple>
 
-                            @if(!empty($settings['banner_image']))
-                                <div class="mt-3">
-                                    <p>Current Image:</p>
-                                    <img src="{{ asset('storage/' . $settings['banner_image']) }}"
-                                         alt="Current banner image"
-                                         style="max-width:250px; max-height:200px; object-fit:contain;">
-                                </div>
-                            @endif
-                        </div>
+    <small class="text-muted d-block mt-2">
+        Select multiple images to add. Maximum 10MB per image.
+    </small>
+    <div class="alert alert-info mt-2">
+    <strong>Recommended Image Dimensions:</strong><br>
+    Aspect Ratio: 4:3 (Landscape)<br>
+    Recommended Resolution: 1200 × 900 pixels<br>
+    Please upload a high-quality landscape image with the main subject near the center.
+</div>
+    <hr>
+
+    <h6 class="fw-bold mb-3">Banner Image Preview</h6>
+
+    <div class="row g-3" id="bannerImagesContainer">
+        @php
+            $bannerImages = $settings['banner_images'] ?? '[]';
+
+            if (is_string($bannerImages)) {
+                $bannerImages = json_decode($bannerImages, true) ?? [];
+            }
+        @endphp
+
+        @foreach($bannerImages as $index => $image)
+            <div class="col-md-4 col-lg-3 banner-image-item">
+                <div class="card h-100 shadow-sm">
+                    <img src="{{ asset('storage/' . $image) }}"
+                         class="card-img-top"
+                         style="height:160px; object-fit:cover;">
+
+                    <div class="card-body">
+                        <p class="small mb-2">Existing Banner {{ $index + 1 }}</p>
+
+                        <button type="button"
+                                class="btn btn-danger btn-sm remove-banner-image">
+                            <i class="fa-solid fa-trash me-1"></i> Remove
+                        </button>
+
+                        <input type="hidden"
+                               name="existing_banner_images[]"
+                               value="{{ $image }}">
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+</div>
 
                         <hr>
 
@@ -148,4 +174,80 @@
         </div>
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.remove-banner-image').forEach(button => {
+        button.addEventListener('click', function () {
+            this.closest('.banner-image-item').remove();
+        });
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('bannerImageInput');
+    const container = document.getElementById('bannerImagesContainer');
+
+    let selectedFiles = [];
+
+    input.addEventListener('change', function () {
+        selectedFiles = [...selectedFiles, ...Array.from(this.files)];
+
+        updatePreview();
+    });
+
+    function updatePreview() {
+        container.querySelectorAll('.new-banner-image').forEach(item => item.remove());
+
+        const transfer = new DataTransfer();
+
+        selectedFiles.forEach((file, index) => {
+            transfer.items.add(file);
+
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'col-md-4 col-lg-3 banner-image-item new-banner-image';
+
+                wrapper.innerHTML = `
+                    <div class="card h-100 shadow-sm">
+                        <img src="${event.target.result}"
+                             class="card-img-top"
+                             style="height:160px; object-fit:cover;">
+
+                        <div class="card-body">
+                            <p class="small mb-2">New Banner ${index + 1}</p>
+
+                            <button type="button"
+                                    class="btn btn-danger btn-sm remove-new-banner">
+                                <i class="fa-solid fa-trash me-1"></i> Remove
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                wrapper.querySelector('.remove-new-banner').addEventListener('click', function () {
+                    selectedFiles.splice(index, 1);
+                    updatePreview();
+                });
+
+                container.appendChild(wrapper);
+            };
+
+            reader.readAsDataURL(file);
+        });
+
+        input.files = transfer.files;
+    }
+
+    container.addEventListener('click', function (event) {
+        const button = event.target.closest('.remove-banner-image');
+
+        if (button) {
+            button.closest('.banner-image-item').remove();
+        }
+    });
+});
+
+</script>
 @endsection

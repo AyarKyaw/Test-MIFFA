@@ -31,11 +31,34 @@
   .switcher-wrapper {
       display: none !important;
   }
+.page-wrapper {
+    position: relative;
+    isolation: isolate;
+}
+
+.dashboard-watermark {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 420px;
+    height: 420px;
+    object-fit: contain;
+    opacity: 0.10;
+    pointer-events: none;
+    z-index: 5;
+}
 </style>
 @stack('styles')
   </head>
   <body class="theme-2026"><a class="visually-hidden-focusable skip-link" href="#main-content">Skip to main content</a>
     <div class="page-wrapper">
+       <img
+        src="{{ asset('assets/img/miffa.jpeg') }}"
+        class="dashboard-watermark"
+        alt=""
+        aria-hidden="true"
+    >
       <header class="header-mobile d-block d-lg-none">
         <div class="header-mobile__bar">
           <div class="container-fluid">
@@ -116,22 +139,12 @@
                 <li><a href="{{ route('admin.exams.create') }}">Create</a></li>
               </ul>
             </li>
-
-
-<li class="nav-item">
-    <a href="{{ route('admin.popads.index') }}" class="nav-link">
-        <i class="bi bi-megaphone"></i>
-        <span>Pop Ads</span>
-    </a>
-</li>
-
-<li class="nav-item">
-    <a href="{{ route('admin.website-settings.index') }}" class="nav-link">
-        <i class="fa-solid fa-globe"></i>
-        <span>Website Settings</span>
-    </a>
-</li>
-
+            <li class="has-sub"><a class="js-arrow" href="#"><i class="fa-solid fa-globe"></i>Website Settings</a>
+              <ul class="list-unstyled navbar__sub-list js-sub-list">
+                <li><a href="{{ route('admin.popads.index') }}">Pop Ads</a></li>
+                <li><a href="{{ route('admin.home-banner.index') }}">Home Banner</a></li>
+              </ul>
+            </li>
             </ul>
           </nav>
         </div>
