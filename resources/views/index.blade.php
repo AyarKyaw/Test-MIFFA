@@ -313,7 +313,7 @@
             <div class="row align-items-center">
 
                 <div class="col-lg-7 pr-60 pr-md-15 pr-xs-15">
-                    <div class="info banner-editable-text">
+                    <div class="info banner-editable-text" style="padding-top: 50px;">
 
                         <h4 class="banner-editable-text">
                             <img src="{{ asset('assets/img/shape/91.png') }}" alt="Image Not Found">
